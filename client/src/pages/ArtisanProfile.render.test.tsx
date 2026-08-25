@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import React from "react";
+import { renderToString } from "react-dom/server";
+import Home from "./Home";
+import ArtisanProfile from "./ArtisanProfile";
+
+function setTestLocation(pathname: string) {
+  Object.defineProperty(globalThis, "location", { configurable: true, value: { pathname, search: "", hash: "" } });
+}
+
+describe("artisan profile public navigation", () => {
+  it("renders the Home maker navigation with the artisan profile path", () => {
+    setTestLocation("/");
+    const html = renderToString(<Home />);
+    expect(html).toContain('href="/artisans/meena-weaves"');
+    expect(html).toContain("Meet Meena");
+  });
+
+  it("renders the artisan profile story and collection", () => {
+    setTestLocation("/artisans/meena-weaves");
+    const html = renderToString(<ArtisanProfile />);
+    expect(html).toContain("Meena Devi");
+    expect(html).toContain("From the grove to the table.");
+    expect(html).toContain("Palm-leaf market basket");
+  });
+});

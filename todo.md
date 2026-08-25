@@ -24,3 +24,8 @@
 - [x] Wire an actual upload endpoint using the upload validation policy and server-side reference flow
 - [x] Add connected and unavailable/error tests for `/api/health`
 - [x] Add explicit tests and runtime assertions for JWT/session and upload environment settings
+- [x] Add public artisan profile route with maker story, craft background, locality, and follow interaction
+- [x] Add artisan-specific product collection cards and navigation from the home page
+- [x] Verify artisan profile usability on desktop and mobile, then add focused route tests
+- [x] Add focused client-side route tests for the artisan profile path and home-page navigation link
+- [x] Add rendered Home navigation and artisan route content assertions

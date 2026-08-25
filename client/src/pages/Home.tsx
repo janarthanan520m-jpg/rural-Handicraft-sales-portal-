@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ArrowRight, Check, Heart, Leaf, Menu, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { messages, type Language } from "../../../shared/i18n/messages";
+import { Link } from "wouter";
+import { artisanProfilePath } from "@/lib/artisanProfiles";
 
 const pieces = [
   { name: "Palm-leaf basket", detail: "Karaikudi · woven by hand", price: "₹ 1,250", color: "coral", shape: "circle" },
@@ -24,7 +26,7 @@ export default function Home() {
             <span><strong className="block font-display text-xl leading-none">{t.brand}</strong><small className="mt-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-[#8a6758]">rural makers / modern homes</small></span>
           </a>
           <nav className="hidden items-center gap-8 text-sm font-bold lg:flex">
-            <a href="#collection" className="nav-link">{t.navigation.shop}</a><a href="#makers" className="nav-link">{t.navigation.artisans}</a><a href="#values" className="nav-link">{t.navigation.howItWorks}</a>
+            <a href="#collection" className="nav-link">{t.navigation.shop}</a><Link href={artisanProfilePath()} className="nav-link">{t.navigation.artisans}</Link><a href="#values" className="nav-link">{t.navigation.howItWorks}</a>
           </nav>
           <div className="hidden items-center gap-3 sm:flex">
             <button className="language-switch" onClick={() => setLanguage(language === "en" ? "ta" : "en")} aria-label="Switch language">{language === "en" ? "தமிழ்" : "EN"}</button>
@@ -33,7 +35,7 @@ export default function Home() {
           </div>
           <button className="icon-button lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
-        {menuOpen && <div className="border-t border-[#3d2c27]/10 px-5 py-5 lg:hidden"><div className="flex flex-col gap-4 text-sm font-bold"><a href="#collection" onClick={() => setMenuOpen(false)}>{t.navigation.shop}</a><a href="#makers" onClick={() => setMenuOpen(false)}>{t.navigation.artisans}</a><a href="#values" onClick={() => setMenuOpen(false)}>{t.navigation.howItWorks}</a><button onClick={() => setLanguage(language === "en" ? "ta" : "en")} className="w-fit text-left text-[#da6e5f]">{t.footer.language}: {language === "en" ? "தமிழ்" : "English"}</button></div></div>}
+        {menuOpen && <div className="border-t border-[#3d2c27]/10 px-5 py-5 lg:hidden"><div className="flex flex-col gap-4 text-sm font-bold"><a href="#collection" onClick={() => setMenuOpen(false)}>{t.navigation.shop}</a><Link href={artisanProfilePath()} onClick={() => setMenuOpen(false)}>{t.navigation.artisans}</Link><a href="#values" onClick={() => setMenuOpen(false)}>{t.navigation.howItWorks}</a><button onClick={() => setLanguage(language === "en" ? "ta" : "en")} className="w-fit text-left text-[#da6e5f]">{t.footer.language}: {language === "en" ? "தமிழ்" : "English"}</button></div></div>}
       </header>
 
       <main id="top">
@@ -53,7 +55,7 @@ export default function Home() {
 
         <section id="collection" className="relative bg-[#fffaf2] px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="eyebrow">{t.labels.demo}</p><h2 className="section-title">{t.sections.featured}</h2></div><p className="max-w-sm text-sm leading-6 text-[#80665a]">{t.sections.featuredBody}</p></div><div className="mt-12 grid gap-6 md:grid-cols-3">{pieces.map((piece, index) => <article key={piece.name} className="group relative"><div className={`product-art ${piece.color} ${piece.shape}`}><div className="product-cutout">{index === 0 ? "◌" : index === 1 ? "◒" : "✺"}</div><button className="absolute right-4 top-4 rounded-full bg-[#fffaf2]/80 p-2 text-[#3d2c27] transition hover:bg-white" aria-label={`Save ${piece.name}`}><Heart size={17} /></button></div><div className="mt-5 flex items-start justify-between gap-3"><div><h3 className="font-display text-2xl font-bold">{piece.name}</h3><p className="mt-1 text-sm text-[#80665a]">{piece.detail}</p></div><strong className="pt-1 text-sm">{piece.price}</strong></div></article>)}</div></div></section>
 
-        <section id="makers" className="bg-[#e9dff0] px-5 py-20 lg:px-10 lg:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow text-[#8b6b9a]">the maker is part of the piece</p><h2 className="section-title max-w-xl">Craft has a place at the table.</h2><p className="mt-6 max-w-md leading-7 text-[#70596e]">{t.sections.valuesBody}</p><Button variant="outline" className="mt-8 rounded-full border-2 border-[#3d2c27] bg-transparent font-bold">Meet the makers <ArrowRight size={16} /></Button></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-4"><div className="maker-tile tall bg-[#277c78]"><span>weave</span></div><div className="maker-tile bg-[#da6e5f]"><span>shape</span></div><div className="maker-tile bg-[#f1c85c]"><span>fire</span></div><div className="maker-tile tall bg-[#fffaf2]"><span>story</span></div></div></div></section>
+        <section id="makers" className="bg-[#e9dff0] px-5 py-20 lg:px-10 lg:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow text-[#8b6b9a]">the maker is part of the piece</p><h2 className="section-title max-w-xl">Craft has a place at the table.</h2><p className="mt-6 max-w-md leading-7 text-[#70596e]">{t.sections.valuesBody}</p><Link href={artisanProfilePath()} className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-[#3d2c27] px-5 py-2.5 text-sm font-bold transition hover:bg-[#fffaf2]">Meet Meena <ArrowRight size={16} /></Link></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-4"><div className="maker-tile tall bg-[#277c78]"><span>weave</span></div><div className="maker-tile bg-[#da6e5f]"><span>shape</span></div><div className="maker-tile bg-[#f1c85c]"><span>fire</span></div><div className="maker-tile tall bg-[#fffaf2]"><span>story</span></div></div></div></section>
 
         <section id="values" className="px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl rounded-[2rem] bg-[#3d2c27] px-7 py-12 text-[#fffaf2] shadow-[10px_12px_0_#f1c85c] sm:px-12 lg:flex lg:items-end lg:justify-between"><div><p className="eyebrow text-[#f1c85c]">{t.navigation.howItWorks}</p><h2 className="mt-4 max-w-xl font-display text-5xl font-black leading-none sm:text-6xl">{t.sections.values}</h2></div><div className="mt-8 max-w-sm lg:mt-0"><p className="leading-7 text-[#ead9c8]">{t.sections.valuesBody}</p><div className="mt-6 flex items-center gap-3 text-sm font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#277c78]"><Check size={16} /></span> Transparent from maker to doorstep</div></div></div></section>
       </main>
