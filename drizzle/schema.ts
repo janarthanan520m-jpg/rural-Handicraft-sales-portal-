@@ -1,28 +1,54 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import {
+  boolean,
+  decimal,
+  index,
+  int,
+  mysqlEnum,
+  mysqlTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  varchar,
+} from "drizzle-orm/mysql-core";
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
+const id = (name = "id") => int(name).autoincrement().primaryKey();
+const createdAt = () => timestamp("createdAt").defaultNow().notNull();
+const updatedAt = () => timestamp("updatedAt").defaultNow().onUpdateNow().notNull();
+
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
-  id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
-  name: text("name"),
-  email: varchar("email", { length: 320 }),
+  id: id(), openId: varchar("openId", { length: 64 }).notNull().unique(),
+  name: varchar("name", { length: 160 }), email: varchar("email", { length: 320 }).unique(),
+  passwordHash: varchar("passwordHash", { length: 255 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
-});
+  accountType: mysqlEnum("accountType", ["customer", "artisan", "admin"]).default("customer").notNull(),
+  preferredLanguage: mysqlEnum("preferredLanguage", ["en", "ta"]).default("en").notNull(),
+  isActive: boolean("isActive").default(true).notNull(), createdAt: createdAt(), updatedAt: updatedAt(), lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+}, (t) => [index("users_role_idx").on(t.role), index("users_account_type_idx").on(t.accountType), index("users_language_idx").on(t.preferredLanguage)]);
+export type User = typeof users.$inferSelect; export type InsertUser = typeof users.$inferInsert;
 
-export type User = typeof users.$inferSelect;
-export type InsertUser = typeof users.$inferInsert;
+export const customerProfiles = mysqlTable("customer_profiles", { id: id(), userId: int("userId").notNull().references(() => users.id), phone: varchar("phone", { length: 32 }), avatarUrl: text("avatarUrl"), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [uniqueIndex("customer_user_unique").on(t.userId)]);
+export const artisanProfiles = mysqlTable("artisan_profiles", { id: id(), userId: int("userId").notNull().references(() => users.id), displayName: varchar("displayName", { length: 160 }).notNull(), bio: text("bio"), craftTradition: varchar("craftTradition", { length: 160 }), location: varchar("location", { length: 160 }), avatarUrl: text("avatarUrl"), bannerUrl: text("bannerUrl"), isVerified: boolean("isVerified").default(false).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [uniqueIndex("artisan_user_unique").on(t.userId), index("artisan_location_idx").on(t.location)]);
 
-// TODO: Add your tables here
+export const categories = mysqlTable("categories", { id: id(), nameEn: varchar("nameEn", { length: 120 }).notNull(), nameTa: varchar("nameTa", { length: 120 }).notNull(), slug: varchar("slug", { length: 140 }).notNull().unique(), description: text("description"), isActive: boolean("isActive").default(true).notNull(), createdAt: createdAt(), updatedAt: updatedAt() });
+export const products = mysqlTable("products", { id: id(), artisanId: int("artisanId").notNull().references(() => artisanProfiles.id), categoryId: int("categoryId").notNull().references(() => categories.id), nameEn: varchar("nameEn", { length: 180 }).notNull(), nameTa: varchar("nameTa", { length: 180 }).notNull(), slug: varchar("slug", { length: 220 }).notNull().unique(), descriptionEn: text("descriptionEn"), descriptionTa: text("descriptionTa"), price: decimal("price", { precision: 10, scale: 2 }).notNull(), stockQuantity: int("stockQuantity").default(0).notNull(), isPublished: boolean("isPublished").default(false).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [index("products_artisan_idx").on(t.artisanId), index("products_category_idx").on(t.categoryId), index("products_published_idx").on(t.isPublished)]);
+export const productImages = mysqlTable("product_images", { id: id(), productId: int("productId").notNull().references(() => products.id), fileKey: varchar("fileKey", { length: 512 }).notNull(), fileUrl: text("fileUrl").notNull(), altText: varchar("altText", { length: 255 }), sortOrder: int("sortOrder").default(0).notNull(), createdAt: createdAt() }, (t) => [index("product_images_product_idx").on(t.productId)]);
+
+export const addresses = mysqlTable("addresses", { id: id(), userId: int("userId").notNull().references(() => users.id), label: varchar("label", { length: 80 }), recipientName: varchar("recipientName", { length: 160 }).notNull(), phone: varchar("phone", { length: 32 }).notNull(), addressLine1: varchar("addressLine1", { length: 255 }).notNull(), addressLine2: varchar("addressLine2", { length: 255 }), city: varchar("city", { length: 100 }).notNull(), state: varchar("state", { length: 100 }).notNull(), postalCode: varchar("postalCode", { length: 20 }).notNull(), country: varchar("country", { length: 80 }).default("India").notNull(), isDefault: boolean("isDefault").default(false).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [index("addresses_user_idx").on(t.userId)]);
+export const cartItems = mysqlTable("cart_items", { id: id(), userId: int("userId").notNull().references(() => users.id), productId: int("productId").notNull().references(() => products.id), quantity: int("quantity").default(1).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [uniqueIndex("cart_user_product_unique").on(t.userId, t.productId)]);
+export const wishlists = mysqlTable("wishlists", { id: id(), userId: int("userId").notNull().references(() => users.id), productId: int("productId").notNull().references(() => products.id), createdAt: createdAt() }, (t) => [uniqueIndex("wishlist_user_product_unique").on(t.userId, t.productId)]);
+export const artisanFollows = mysqlTable("artisan_follows", { id: id(), userId: int("userId").notNull().references(() => users.id), artisanId: int("artisanId").notNull().references(() => artisanProfiles.id), createdAt: createdAt() }, (t) => [uniqueIndex("follow_user_artisan_unique").on(t.userId, t.artisanId)]);
+
+export const orders = mysqlTable("orders", { id: id(), userId: int("userId").notNull().references(() => users.id), addressId: int("addressId").references(() => addresses.id), orderNumber: varchar("orderNumber", { length: 40 }).notNull().unique(), status: mysqlEnum("status", ["pending", "confirmed", "packed", "shipped", "delivered", "cancelled", "refunded"]).default("pending").notNull(), paymentMethod: mysqlEnum("paymentMethod", ["online", "cod"]).notNull(), subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(), shippingFee: decimal("shippingFee", { precision: 10, scale: 2 }).default("0").notNull(), total: decimal("total", { precision: 10, scale: 2 }).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [index("orders_user_idx").on(t.userId), index("orders_status_idx").on(t.status)]);
+export const orderItems = mysqlTable("order_items", { id: id(), orderId: int("orderId").notNull().references(() => orders.id), productId: int("productId").notNull().references(() => products.id), artisanId: int("artisanId").notNull().references(() => artisanProfiles.id), productName: varchar("productName", { length: 180 }).notNull(), unitPrice: decimal("unitPrice", { precision: 10, scale: 2 }).notNull(), quantity: int("quantity").notNull(), createdAt: createdAt() }, (t) => [index("order_items_order_idx").on(t.orderId)]);
+export const payments = mysqlTable("payments", { id: id(), orderId: int("orderId").notNull().references(() => orders.id), provider: varchar("provider", { length: 60 }), transactionReference: varchar("transactionReference", { length: 180 }), amount: decimal("amount", { precision: 10, scale: 2 }).notNull(), status: mysqlEnum("payment_status", ["pending", "paid", "failed", "refunded"]).default("pending").notNull(), paidAt: timestamp("paidAt"), createdAt: createdAt() }, (t) => [index("payments_order_idx").on(t.orderId)]);
+export const refunds = mysqlTable("refunds", { id: id(), orderId: int("orderId").notNull().references(() => orders.id), paymentId: int("paymentId").references(() => payments.id), amount: decimal("amount", { precision: 10, scale: 2 }).notNull(), reason: text("reason"), status: mysqlEnum("refund_status", ["requested", "approved", "processed", "rejected"]).default("requested").notNull(), createdAt: createdAt(), updatedAt: updatedAt() });
+export const orderStatusHistory = mysqlTable("order_status_history", { id: id(), orderId: int("orderId").notNull().references(() => orders.id), status: varchar("status", { length: 40 }).notNull(), note: text("note"), changedBy: int("changedBy").references(() => users.id), createdAt: createdAt() }, (t) => [index("order_history_order_idx").on(t.orderId)]);
+
+export const reviews = mysqlTable("reviews", { id: id(), productId: int("productId").notNull().references(() => products.id), userId: int("userId").notNull().references(() => users.id), orderId: int("orderId").references(() => orders.id), rating: int("rating").notNull(), title: varchar("title", { length: 160 }), body: text("body"), isPublished: boolean("isPublished").default(true).notNull(), createdAt: createdAt(), updatedAt: updatedAt() }, (t) => [uniqueIndex("review_user_product_unique").on(t.userId, t.productId), index("reviews_product_idx").on(t.productId)]);
+export const messages = mysqlTable("messages", { id: id(), senderId: int("senderId").notNull().references(() => users.id), recipientId: int("recipientId").notNull().references(() => users.id), body: text("body").notNull(), readAt: timestamp("readAt"), createdAt: createdAt() }, (t) => [index("messages_recipient_idx").on(t.recipientId), index("messages_conversation_idx").on(t.senderId, t.recipientId)]);
+export const notifications = mysqlTable("notifications", { id: id(), userId: int("userId").notNull().references(() => users.id), type: varchar("type", { length: 60 }).notNull(), titleKey: varchar("titleKey", { length: 160 }).notNull(), bodyKey: varchar("bodyKey", { length: 160 }).notNull(), dataJson: text("dataJson"), readAt: timestamp("readAt"), createdAt: createdAt() }, (t) => [index("notifications_user_idx").on(t.userId)]);
+export const websiteContent = mysqlTable("website_content", { id: id(), contentKey: varchar("contentKey", { length: 160 }).notNull(), valueEn: text("valueEn"), valueTa: text("valueTa"), updatedBy: int("updatedBy").references(() => users.id), updatedAt: updatedAt() }, (t) => [uniqueIndex("content_key_unique").on(t.contentKey)]);
+export const websiteSettings = mysqlTable("website_settings", { id: id(), settingKey: varchar("settingKey", { length: 160 }).notNull(), settingValue: text("settingValue"), fileKey: varchar("fileKey", { length: 512 }), fileUrl: text("fileUrl"), updatedBy: int("updatedBy").references(() => users.id), updatedAt: updatedAt() }, (t) => [uniqueIndex("setting_key_unique").on(t.settingKey)]);
+export const reviewReports = mysqlTable("review_reports", { id: id(), reviewId: int("reviewId").notNull().references(() => reviews.id), reporterId: int("reporterId").notNull().references(() => users.id), reason: text("reason").notNull(), status: mysqlEnum("report_status", ["open", "reviewed", "dismissed"]).default("open").notNull(), createdAt: createdAt(), updatedAt: updatedAt() });
+export const adminActivityLogs = mysqlTable("admin_activity_logs", { id: id(), adminId: int("adminId").notNull().references(() => users.id), action: varchar("action", { length: 160 }).notNull(), entityType: varchar("entityType", { length: 80 }), entityId: int("entityId"), metadataJson: text("metadataJson"), createdAt: createdAt() }, (t) => [index("admin_logs_admin_idx").on(t.adminId), index("admin_logs_entity_idx").on(t.entityType, t.entityId)]);

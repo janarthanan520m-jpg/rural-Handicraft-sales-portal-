@@ -1,0 +1,26 @@
+# Project TODO
+
+- [x] Define the modular foundation scope and project boundaries
+- [x] Add relational marketplace schema for users, profiles, products, commerce, engagement, content, and administration
+- [x] Generate and apply the database migration safely
+- [x] Add clearly marked hashed-password demo seed data
+- [ ] Add environment-driven server, database, session, upload, and runtime configuration with `.env.example`
+- [x] Add modular REST API route boundaries with health-check functionality only
+- [x] Add centralized middleware for parsing, logging, safe errors, validation, authentication, and role authorization
+- [x] Add authentication foundation with password hashing, protected sessions/tokens, logout, and server-side role checks
+- [x] Add English and Tamil language-key translation files and preferred-language support
+- [x] Add secure future-ready upload reference architecture for image and branding assets
+- [x] Build the responsive paper-cutout public landing page and global UI system
+- [x] Add Vitest coverage for security helpers, role authorization, language foundations, and health behavior
+- [x] Verify type-checking, tests, build, server startup, static delivery, environment handling, and `/api/health`
+- [ ] Confirm the foundation is ready for Module 2
+- [x] Implement and mount centralized request logging, safe errors, validation, authentication context, and role authorization middleware
+- [x] Add and test a real password-login/session foundation for customer, artisan, and admin accounts with protected routes
+- [x] Create a secure upload module with file-type and size validation and server-side reference handling
+- [x] Add a reusable forms foundation to the public UI system
+- [x] Add Vitest tests for role authorization and `/api/health` success/failure behavior
+- [x] Verify runtime configuration reads environment-driven upload and session settings explicitly
+- [ ] Add Vitest coverage for login, token authentication, and protected customer/artisan/admin routes
+- [ ] Wire an actual upload endpoint using the upload validation policy and server-side reference flow
+- [ ] Add connected and unavailable/error tests for `/api/health`
+- [ ] Add explicit tests and runtime assertions for JWT/session and upload environment settings

@@ -1,33 +1,63 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useMemo, useState } from "react";
+import { ArrowRight, Check, Heart, Leaf, Menu, Search, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { messages, type Language } from "../../../shared/i18n/messages";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const pieces = [
+  { name: "Palm-leaf basket", detail: "Karaikudi · woven by hand", price: "₹ 1,250", color: "coral", shape: "circle" },
+  { name: "Indigo clay tumbler", detail: "Manamadurai · fired in small batches", price: "₹ 680", color: "teal", shape: "square" },
+  { name: "Kalamkari wall hanging", detail: "Srikalahasti · natural dyes", price: "₹ 2,100", color: "mustard", shape: "triangle" },
+];
+
 export default function Home() {
-  // The useAuth hook provides authentication state.
-  // To implement login/logout, call logout(), or start login from an event
-  // handler: onClick={() => startLogin()} (imported from "@/const"). Never call
-  // startLogin() during render (no href={startLogin()}) — it mints a one-time
-  // nonce cookie and must run only at the moment of navigation.
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
-
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [language, setLanguage] = useState<Language>("en");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const t = useMemo(() => messages[language], [language]);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+    <div className="min-h-screen overflow-hidden bg-[#f7efe2] text-[#3d2c27]">
+      <div className="paper-grain" aria-hidden="true" />
+      <header className="relative z-20 border-b border-[#3d2c27]/10 bg-[#fffaf2]/85 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-10">
+          <a href="#top" className="flex items-center gap-3" aria-label={t.brand}>
+            <span className="brand-mark"><span /></span>
+            <span><strong className="block font-display text-xl leading-none">{t.brand}</strong><small className="mt-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-[#8a6758]">rural makers / modern homes</small></span>
+          </a>
+          <nav className="hidden items-center gap-8 text-sm font-bold lg:flex">
+            <a href="#collection" className="nav-link">{t.navigation.shop}</a><a href="#makers" className="nav-link">{t.navigation.artisans}</a><a href="#values" className="nav-link">{t.navigation.howItWorks}</a>
+          </nav>
+          <div className="hidden items-center gap-3 sm:flex">
+            <button className="language-switch" onClick={() => setLanguage(language === "en" ? "ta" : "en")} aria-label="Switch language">{language === "en" ? "தமிழ்" : "EN"}</button>
+            <button className="icon-button" aria-label="Search"><Search size={18} /></button><button className="icon-button" aria-label="Wishlist"><Heart size={18} /></button>
+            <Button className="rounded-full bg-[#3d2c27] px-5 text-[#fffaf2] hover:bg-[#5c4339]">{t.navigation.signIn}</Button>
+          </div>
+          <button className="icon-button lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
+        </div>
+        {menuOpen && <div className="border-t border-[#3d2c27]/10 px-5 py-5 lg:hidden"><div className="flex flex-col gap-4 text-sm font-bold"><a href="#collection" onClick={() => setMenuOpen(false)}>{t.navigation.shop}</a><a href="#makers" onClick={() => setMenuOpen(false)}>{t.navigation.artisans}</a><a href="#values" onClick={() => setMenuOpen(false)}>{t.navigation.howItWorks}</a><button onClick={() => setLanguage(language === "en" ? "ta" : "en")} className="w-fit text-left text-[#da6e5f]">{t.footer.language}: {language === "en" ? "தமிழ்" : "English"}</button></div></div>}
+      </header>
+
+      <main id="top">
+        <section className="relative mx-auto grid max-w-7xl gap-12 px-5 pb-20 pt-16 lg:grid-cols-[1.02fr_.98fr] lg:px-10 lg:pb-28 lg:pt-24">
+          <div className="relative z-10 flex flex-col justify-center">
+            <div className="mb-6 flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-[#da6e5f]"><Sparkles size={15} /> {t.hero.eyebrow}</div>
+            <h1 className="max-w-2xl font-display text-6xl font-black leading-[.93] tracking-[-.045em] text-[#3d2c27] sm:text-7xl lg:text-[7.2rem]">{t.hero.title}</h1>
+            <p className="mt-8 max-w-lg text-lg leading-8 text-[#70594e]">{t.hero.body}</p>
+            <div className="mt-9 flex flex-wrap gap-3"><Button className="rounded-full bg-[#277c78] px-6 py-6 text-base font-bold text-white shadow-[5px_6px_0_#1e5d5a] hover:bg-[#206b68]">{t.hero.primary}<ArrowRight size={18} /></Button><Button variant="outline" className="rounded-full border-2 border-[#3d2c27] bg-transparent px-6 py-6 text-base font-bold hover:bg-[#fffaf2]">{t.hero.secondary}</Button></div>
+            <div className="mt-12 flex flex-wrap gap-5 text-xs font-bold text-[#80665a]"><span className="flex items-center gap-2"><ShieldCheck size={16} className="text-[#277c78]" /> {t.labels.secure}</span><span className="flex items-center gap-2"><Leaf size={16} className="text-[#da6e5f]" /> {t.labels.bilingual}</span></div>
+          </div>
+          <div className="relative min-h-[430px] lg:min-h-[590px]" aria-label="Decorative craft collage">
+            <div className="collage-disc disc-coral" /><div className="collage-disc disc-teal" /><div className="collage-square" /><div className="collage-triangle" /><div className="collage-card"><div className="woven-art"><span /><span /><span /><span /></div><div className="flex items-end justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#da6e5f]">from the coast</p><h2 className="mt-1 font-display text-3xl font-bold">The quiet<br />beauty of useful things.</h2></div><div className="rounded-full bg-[#f1c85c] p-3 text-[#3d2c27]"><Heart size={20} fill="currentColor" /></div></div></div>
+            <div className="sticker sticker-top">made<br />with care</div><div className="sticker sticker-bottom">01 / 03</div>
+          </div>
+        </section>
+
+        <section id="collection" className="relative bg-[#fffaf2] px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="eyebrow">{t.labels.demo}</p><h2 className="section-title">{t.sections.featured}</h2></div><p className="max-w-sm text-sm leading-6 text-[#80665a]">{t.sections.featuredBody}</p></div><div className="mt-12 grid gap-6 md:grid-cols-3">{pieces.map((piece, index) => <article key={piece.name} className="group relative"><div className={`product-art ${piece.color} ${piece.shape}`}><div className="product-cutout">{index === 0 ? "◌" : index === 1 ? "◒" : "✺"}</div><button className="absolute right-4 top-4 rounded-full bg-[#fffaf2]/80 p-2 text-[#3d2c27] transition hover:bg-white" aria-label={`Save ${piece.name}`}><Heart size={17} /></button></div><div className="mt-5 flex items-start justify-between gap-3"><div><h3 className="font-display text-2xl font-bold">{piece.name}</h3><p className="mt-1 text-sm text-[#80665a]">{piece.detail}</p></div><strong className="pt-1 text-sm">{piece.price}</strong></div></article>)}</div></div></section>
+
+        <section id="makers" className="bg-[#e9dff0] px-5 py-20 lg:px-10 lg:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow text-[#8b6b9a]">the maker is part of the piece</p><h2 className="section-title max-w-xl">Craft has a place at the table.</h2><p className="mt-6 max-w-md leading-7 text-[#70596e]">{t.sections.valuesBody}</p><Button variant="outline" className="mt-8 rounded-full border-2 border-[#3d2c27] bg-transparent font-bold">Meet the makers <ArrowRight size={16} /></Button></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-4"><div className="maker-tile tall bg-[#277c78]"><span>weave</span></div><div className="maker-tile bg-[#da6e5f]"><span>shape</span></div><div className="maker-tile bg-[#f1c85c]"><span>fire</span></div><div className="maker-tile tall bg-[#fffaf2]"><span>story</span></div></div></div></section>
+
+        <section id="values" className="px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl rounded-[2rem] bg-[#3d2c27] px-7 py-12 text-[#fffaf2] shadow-[10px_12px_0_#f1c85c] sm:px-12 lg:flex lg:items-end lg:justify-between"><div><p className="eyebrow text-[#f1c85c]">{t.navigation.howItWorks}</p><h2 className="mt-4 max-w-xl font-display text-5xl font-black leading-none sm:text-6xl">{t.sections.values}</h2></div><div className="mt-8 max-w-sm lg:mt-0"><p className="leading-7 text-[#ead9c8]">{t.sections.valuesBody}</p><div className="mt-6 flex items-center gap-3 text-sm font-bold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#277c78]"><Check size={16} /></span> Transparent from maker to doorstep</div></div></div></section>
       </main>
+      <footer className="border-t border-[#3d2c27]/10 bg-[#fffaf2] px-5 py-8 lg:px-10"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-[#80665a] sm:flex-row sm:items-center"><span className="font-display text-lg font-bold text-[#3d2c27]">{t.brand}</span><span>{t.footer.note}</span><span className="font-bold">© 2026</span></div></footer>
     </div>
   );
 }

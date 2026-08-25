@@ -8,6 +8,8 @@ import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { createRestRouter } from "../routes/rest";
+import { requestLogger, safeErrorHandler, validateJson } from "../middleware/foundation";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -34,8 +36,11 @@ async function startServer() {
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  app.use(requestLogger);
+  app.use(validateJson);
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  app.use("/api", createRestRouter());
   // tRPC API
   app.use(
     "/api/trpc",
@@ -50,6 +55,7 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+  app.use(safeErrorHandler);
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);
