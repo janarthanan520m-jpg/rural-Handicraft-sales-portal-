@@ -22,5 +22,9 @@ describe("artisan profile public navigation", () => {
     expect(html).toContain("Meena Devi");
     expect(html).toContain("From the grove to the table.");
     expect(html).toContain("Palm-leaf market basket");
+    expect(html).toContain("No published notes yet.");
+    expect(html).toContain("Share your experience");
+    expect(html).toContain('id="review-note"');
+    expect(html).not.toContain("verified customer testimonial");
   });
 });

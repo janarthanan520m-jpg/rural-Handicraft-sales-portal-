@@ -29,3 +29,12 @@
 - [x] Verify artisan profile usability on desktop and mobile, then add focused route tests
 - [x] Add focused client-side route tests for the artisan profile path and home-page navigation link
 - [x] Add rendered Home navigation and artisan route content assertions
+- [x] Add a review section that displays only real customer-submitted content and a truthful empty state
+- [x] Add an accessible review submission form with verified-purchase guidance and local draft interaction
+- [x] Verify the review section is responsive, content-policy-safe, and covered by tests
+- [x] Add controlled local draft state for review name, rating, and note with reset/restore behavior
+- [x] Add focused tests for review rating selection, submit gating, and confirmation state
+- [x] Re-verify desktop/mobile review layout after the interaction hardening
+- [x] Add browser-like interaction test for review star selection and submit-button gating
+- [x] Add browser-like interaction test for review submission confirmation and reset action
+- [x] Re-run final verification after interaction coverage is added
