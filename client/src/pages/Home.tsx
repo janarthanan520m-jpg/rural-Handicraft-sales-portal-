@@ -1,20 +1,25 @@
 import React, { useMemo, useState } from "react";
-import { ArrowRight, Check, Heart, Leaf, Menu, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { ArrowRight, Check, Heart, Leaf, Menu, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { messages, type Language } from "../../../shared/i18n/messages";
 import { Link } from "wouter";
 import { artisanProfilePath } from "@/lib/artisanProfiles";
+import { filterCraftPieces } from "@/lib/discovery";
 
 const pieces = [
-  { name: "Palm-leaf basket", detail: "Karaikudi · woven by hand", price: "₹ 1,250", color: "coral", shape: "circle" },
-  { name: "Indigo clay tumbler", detail: "Manamadurai · fired in small batches", price: "₹ 680", color: "teal", shape: "square" },
-  { name: "Kalamkari wall hanging", detail: "Srikalahasti · natural dyes", price: "₹ 2,100", color: "mustard", shape: "triangle" },
+  { name: "Palm-leaf basket", detail: "Karaikudi · woven by hand", craft: "Weaving", price: "₹ 1,250", color: "coral", shape: "circle" },
+  { name: "Indigo clay tumbler", detail: "Manamadurai · fired in small batches", craft: "Pottery", price: "₹ 680", color: "teal", shape: "square" },
+  { name: "Kalamkari wall hanging", detail: "Srikalahasti · natural dyes", craft: "Textiles", price: "₹ 2,100", color: "mustard", shape: "triangle" },
 ];
 
 export default function Home() {
   const [language, setLanguage] = useState<Language>("en");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [craftFilter, setCraftFilter] = useState("All crafts");
   const t = useMemo(() => messages[language], [language]);
+  const craftFilters = useMemo(() => ["All crafts", ...Array.from(new Set(pieces.map((piece) => piece.craft)))], []);
+  const filteredPieces = useMemo(() => filterCraftPieces(pieces, query, craftFilter), [craftFilter, query]);
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7efe2] text-[#3d2c27]">
@@ -30,7 +35,7 @@ export default function Home() {
           </nav>
           <div className="hidden items-center gap-3 sm:flex">
             <button className="language-switch" onClick={() => setLanguage(language === "en" ? "ta" : "en")} aria-label="Switch language">{language === "en" ? "தமிழ்" : "EN"}</button>
-            <button className="icon-button" aria-label="Search"><Search size={18} /></button><button className="icon-button" aria-label="Wishlist"><Heart size={18} /></button>
+            <button className="icon-button" aria-label="Search" onClick={() => document.getElementById("collection-search")?.focus()}><Search size={18} /></button><button className="icon-button" aria-label="Wishlist"><Heart size={18} /></button>
             <Button className="rounded-full bg-[#3d2c27] px-5 text-[#fffaf2] hover:bg-[#5c4339]">{t.navigation.signIn}</Button>
           </div>
           <button className="icon-button lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
@@ -53,7 +58,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="collection" className="relative bg-[#fffaf2] px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="eyebrow">{t.labels.demo}</p><h2 className="section-title">{t.sections.featured}</h2></div><p className="max-w-sm text-sm leading-6 text-[#80665a]">{t.sections.featuredBody}</p></div><div className="mt-12 grid gap-6 md:grid-cols-3">{pieces.map((piece, index) => <article key={piece.name} className="group relative"><div className={`product-art ${piece.color} ${piece.shape}`}><div className="product-cutout">{index === 0 ? "◌" : index === 1 ? "◒" : "✺"}</div><button className="absolute right-4 top-4 rounded-full bg-[#fffaf2]/80 p-2 text-[#3d2c27] transition hover:bg-white" aria-label={`Save ${piece.name}`}><Heart size={17} /></button></div><div className="mt-5 flex items-start justify-between gap-3"><div><h3 className="font-display text-2xl font-bold">{piece.name}</h3><p className="mt-1 text-sm text-[#80665a]">{piece.detail}</p></div><strong className="pt-1 text-sm">{piece.price}</strong></div></article>)}</div></div></section>
+        <section id="collection" className="relative bg-[#fffaf2] px-5 py-20 lg:px-10 lg:py-28"><div className="mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="eyebrow">{t.labels.demo}</p><h2 className="section-title">{t.sections.featured}</h2></div><p className="max-w-sm text-sm leading-6 text-[#80665a]">{t.sections.featuredBody}</p></div><div className="mt-9 flex flex-col gap-4 rounded-[1.25rem] border-2 border-[#3d2c27]/15 bg-[#f7efe2] p-4 sm:flex-row sm:items-center sm:justify-between"><label className="relative flex min-w-0 flex-1 items-center gap-3" htmlFor="collection-search"><Search size={18} className="shrink-0 text-[#277c78]" /><span className="sr-only">Search the collection</span><input id="collection-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search baskets, clay, textiles..." className="w-full bg-transparent text-sm font-bold outline-none placeholder:font-normal placeholder:text-[#9b8175]" /></label><div className="flex shrink-0 items-center gap-2 overflow-x-auto"><SlidersHorizontal size={16} className="text-[#da6e5f]" />{craftFilters.map((filter) => <button key={filter} type="button" onClick={() => setCraftFilter(filter)} className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition ${craftFilter === filter ? "border-[#3d2c27] bg-[#3d2c27] text-[#fffaf2]" : "border-[#3d2c27]/25 hover:border-[#3d2c27]"}`}>{filter}</button>)}</div></div><div className="mt-12 grid gap-6 md:grid-cols-3">{filteredPieces.map((piece, index) => <article key={piece.name} className="group relative"><div className={`product-art ${piece.color} ${piece.shape}`}><div className="product-cutout">{index === 0 ? "◌" : index === 1 ? "◒" : "✺"}</div><button className="absolute right-4 top-4 rounded-full bg-[#fffaf2]/80 p-2 text-[#3d2c27] transition hover:bg-white" aria-label={`Save ${piece.name}`}><Heart size={17} /></button></div><div className="mt-5 flex items-start justify-between gap-3"><div><h3 className="font-display text-2xl font-bold">{piece.name}</h3><p className="mt-1 text-sm text-[#80665a]">{piece.detail}</p></div><strong className="pt-1 text-sm">{piece.price}</strong></div></article>)}</div>{filteredPieces.length === 0 && <div className="mt-10 rounded-[1.5rem] border-2 border-dashed border-[#3d2c27]/30 bg-[#f7efe2] p-10 text-center"><p className="font-display text-2xl font-bold">No pieces match that search yet.</p><button type="button" onClick={() => { setQuery(""); setCraftFilter("All crafts"); }} className="mt-3 text-sm font-bold text-[#277c78] underline underline-offset-4">Clear filters</button></div>}</div></section>
 
         <section id="makers" className="bg-[#e9dff0] px-5 py-20 lg:px-10 lg:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow text-[#8b6b9a]">the maker is part of the piece</p><h2 className="section-title max-w-xl">Craft has a place at the table.</h2><p className="mt-6 max-w-md leading-7 text-[#70596e]">{t.sections.valuesBody}</p><Link href={artisanProfilePath()} className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-[#3d2c27] px-5 py-2.5 text-sm font-bold transition hover:bg-[#fffaf2]">Meet Meena <ArrowRight size={16} /></Link></div><div className="grid grid-cols-2 gap-4 sm:grid-cols-4"><div className="maker-tile tall bg-[#277c78]"><span>weave</span></div><div className="maker-tile bg-[#da6e5f]"><span>shape</span></div><div className="maker-tile bg-[#f1c85c]"><span>fire</span></div><div className="maker-tile tall bg-[#fffaf2]"><span>story</span></div></div></div></section>
 

@@ -38,3 +38,6 @@
 - [x] Add browser-like interaction test for review star selection and submit-button gating
 - [x] Add browser-like interaction test for review submission confirmation and reset action
 - [x] Re-run final verification after interaction coverage is added
+- [x] Add a public craft discovery experience with searchable/filterable product browsing
+- [x] Add clear product cards and category navigation without fabricating reviews or ratings
+- [x] Add focused tests for discovery behavior and verify desktop/mobile layouts
