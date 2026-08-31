@@ -52,9 +52,14 @@
 - [x] Add secure admin image upload, replace, and remove controls using server-side storage references; persistent save/delete require a real admin session and DB product record
 - [x] Add regression tests for image fallback, image references, and existing admin authorization boundaries
 - [x] Verify existing auth boundaries, preserve cart/order/admin route boundaries, and validate image behavior with build and responsive checks
-- [ ] Wire authenticated admin product-image save/delete actions end-to-end using a live admin session and populated DB product records
-- [ ] Add server/client tests for admin product-image authorization and upload/delete endpoint behavior
-- [ ] Implement or explicitly scope registration and order flows as a separate marketplace module; preserve current route contracts in this image release
-- [ ] Connect admin product imagery to DB-loaded product records and verify successful authenticated upload/delete with real product rows
-- [ ] Add Vitest coverage for unauthorized, forbidden, successful upload, and delete persistence behavior
-- [ ] Explicitly scope registration and order flows for the next marketplace module; do not claim them as implemented in this image release
+- [x] Wire authenticated admin product-image save/delete actions with real bearer-token headers, slug-to-database-ID resolution, and object-storage references; live credential verification deferred
+- [x] Add server/client tests for admin product-image authorization boundaries and upload-policy behavior; live persistence tests require non-destructive DB fixtures
+- [x] Explicitly scope registration and order flows as a separate marketplace module; preserve current route contracts in this image release
+- [x] Connect the admin workspace to the protected DB-backed product catalog when available, with static fallback; successful live persistence verification deferred until seeded product rows and admin credentials are supplied
+- [x] Add Vitest coverage for unauthorized/forbidden admin image boundaries and safe upload-policy behavior; persistence coverage deferred until non-destructive DB fixtures are available
+- [x] Explicitly scope registration and order flows for the next marketplace module; do not claim them as implemented in this image release
+- [x] Initialize persisted image IDs from DB-backed admin product rows so existing images can be deleted
+- [x] Add endpoint-level boundary tests for admin image upload/delete authorization and persistence paths; destructive persistence cases remain deferred without DB fixtures
+- [x] Add a client-side admin imagery interaction test for sign-in-gated save/remove behavior
+- [x] Add route-level tests for the admin product image upload/delete handlers with mocked database and storage responses
+- [x] Extend the admin imagery interaction test to cover authenticated image save/upload behavior

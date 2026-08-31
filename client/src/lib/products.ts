@@ -11,6 +11,7 @@ export type Product = {
   artisan: string;
   artisanSlug: string;
   imageUrl?: string;
+  imageId?: number;
   alt: string;
 };
 
