@@ -1,11 +1,13 @@
 import { Router, type RequestHandler } from "express";
 import { getDb } from "../db";
-import { eq } from "drizzle-orm";
-import { users } from "../../drizzle/schema";
+import { and, eq } from "drizzle-orm";
+import { productImages, products as productRows, users } from "../../drizzle/schema";
 import { verifyPassword } from "../utils/password";
 import { authenticateToken, issueAccessToken } from "../middleware/auth";
 import { validateUpload, type UploadKind } from "../services/uploadPolicy";
 import { getHealthStatus } from "../services/health";
+import { runtimeConfig } from "../config/runtime";
+import { storagePut } from "../storage";
 
 export type AccountType = "customer" | "artisan" | "admin";
 
@@ -39,6 +41,38 @@ export function createRestRouter() {
     return res.json({ token, user: { id: user.id, name: user.name, accountType: user.accountType, preferredLanguage: user.preferredLanguage } });
   });
   router.get("/admin/secure", requireAuth, requireRole("admin"), (_req, res) => res.json({ ok: true, message: "Server-enforced admin access" }));
+  router.post("/admin/products/:productSlug/image", requireAuth, requireRole("admin"), async (req, res) => {
+    try {
+      const productSlug = String(req.params.productSlug ?? "");
+      const filename = typeof req.body?.filename === "string" ? req.body.filename : "";
+      const mimeType = typeof req.body?.mimeType === "string" ? req.body.mimeType : "";
+      const dataBase64 = typeof req.body?.dataBase64 === "string" ? req.body.dataBase64 : "";
+      const altText = typeof req.body?.altText === "string" ? req.body.altText.slice(0, 255) : null;
+      const data = Buffer.from(dataBase64, "base64");
+      if (!productSlug || !dataBase64 || data.length === 0) return res.status(400).json({ error: "Image bytes are required" });
+      const upload = validateUpload({ filename, mimeType, size: data.length, kind: "product" });
+      const stored = await storagePut(upload.key, data, upload.contentType);
+      const db = await getDb();
+      if (!db) return res.status(503).json({ error: "Database unavailable" });
+      const product = (await db.select({ id: productRows.id }).from(productRows).where(eq(productRows.slug, productSlug)).limit(1))[0];
+      if (!product) return res.status(404).json({ error: "Product not found" });
+      const inserted = await db.insert(productImages).values({ productId: product.id, fileKey: stored.key, fileUrl: stored.url, altText, sortOrder: 0 });
+      return res.status(201).json({ id: Number(inserted[0]?.insertId ?? 0), productId: product.id, fileKey: stored.key, fileUrl: stored.url, altText });
+    } catch (error) {
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid product image" });
+    }
+  });
+  router.delete("/admin/products/:productSlug/image/:imageId", requireAuth, requireRole("admin"), async (req, res) => {
+    const productSlug = String(req.params.productSlug ?? "");
+    const imageId = Number(req.params.imageId);
+    if (!productSlug || !Number.isInteger(imageId) || imageId < 1) return res.status(400).json({ error: "Invalid image reference" });
+    const db = await getDb();
+    if (!db) return res.status(503).json({ error: "Database unavailable" });
+    const product = (await db.select({ id: productRows.id }).from(productRows).where(eq(productRows.slug, productSlug)).limit(1))[0];
+    if (!product) return res.status(404).json({ error: "Product not found" });
+    await db.delete(productImages).where(and(eq(productImages.id, imageId), eq(productImages.productId, product.id)));
+    return res.status(204).end();
+  });
   router.post("/uploads/prepare", requireAuth, (req, res) => {
     try {
       const kind = req.body?.kind as UploadKind;
@@ -48,6 +82,24 @@ export function createRestRouter() {
     } catch (error) {
       return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid upload" });
     }
+  });
+  router.get("/products/catalog", async (_req, res) => {
+    const db = await getDb();
+    if (!db) return res.status(503).json({ error: "Database unavailable" });
+    const catalog = await db.select().from(productRows);
+    const images = await db.select().from(productImages);
+    const imageByProduct = new Map<number, (typeof images)[number]>();
+    for (const image of images) if (!imageByProduct.has(image.productId)) imageByProduct.set(image.productId, image);
+    return res.json(catalog.map((product) => ({ ...product, image: imageByProduct.get(product.id) ?? null })));
+  });
+  router.get("/admin/products", requireAuth, requireRole("admin"), async (_req, res) => {
+    const db = await getDb();
+    if (!db) return res.status(503).json({ error: "Database unavailable" });
+    const catalog = await db.select().from(productRows);
+    const images = await db.select().from(productImages);
+    const imageByProduct = new Map<number, (typeof images)[number]>();
+    for (const image of images) if (!imageByProduct.has(image.productId)) imageByProduct.set(image.productId, image);
+    return res.json(catalog.map((product) => ({ ...product, image: imageByProduct.get(product.id) ?? null })));
   });
   router.get("/health", async (_req, res) => {
     const health = await getHealthStatus();

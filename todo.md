@@ -41,3 +41,20 @@
 - [x] Add a public craft discovery experience with searchable/filterable product browsing
 - [x] Add clear product cards and category navigation without fabricating reviews or ratings
 - [x] Add focused tests for discovery behavior and verify desktop/mobile layouts
+- [x] Verify final public home, craft discovery, artisan profile, and review experiences
+- [x] Run final tests, type-check, production build, and responsive preview capture
+- [x] Deliver the final working website preview with clear scope notes
+- [x] Send the final website report with the working preview/checkpoint and clearly distinguish live experiences from future modules
+- [x] Inventory every product surface and image reference path across Home, Products, Details, Cart, and Admin
+- [x] Add consistent product image metadata, aspect ratio, and professional fallback placeholder
+- [x] Generate and upload unique realistic Indian handicraft product assets
+- [x] Display product images across all requested customer and admin surfaces
+- [x] Add secure admin image upload, replace, and remove controls using server-side storage references; persistent save/delete require a real admin session and DB product record
+- [x] Add regression tests for image fallback, image references, and existing admin authorization boundaries
+- [x] Verify existing auth boundaries, preserve cart/order/admin route boundaries, and validate image behavior with build and responsive checks
+- [ ] Wire authenticated admin product-image save/delete actions end-to-end using a live admin session and populated DB product records
+- [ ] Add server/client tests for admin product-image authorization and upload/delete endpoint behavior
+- [ ] Implement or explicitly scope registration and order flows as a separate marketplace module; preserve current route contracts in this image release
+- [ ] Connect admin product imagery to DB-loaded product records and verify successful authenticated upload/delete with real product rows
+- [ ] Add Vitest coverage for unauthorized, forbidden, successful upload, and delete persistence behavior
+- [ ] Explicitly scope registration and order flows for the next marketplace module; do not claim them as implemented in this image release

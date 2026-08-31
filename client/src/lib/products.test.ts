@@ -1,0 +1,14 @@
+import { describe, expect, it } from "vitest";
+import { fallbackProductImage, imageForProduct, products } from "./products";
+
+describe("product image system", () => {
+  it("provides a unique image reference for every catalog product", () => {
+    expect(products).toHaveLength(5);
+    expect(products.every((product) => product.imageUrl?.startsWith("/manus-storage/") || product.imageUrl?.startsWith("http"))).toBe(true);
+    expect(new Set(products.map((product) => product.imageUrl)).size).toBe(products.length);
+  });
+
+  it("falls back to a professional handicraft placeholder when an image is absent", () => {
+    expect(imageForProduct({ imageUrl: undefined })).toBe(fallbackProductImage);
+  });
+});

@@ -6,6 +6,10 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import ArtisanProfile from "./pages/ArtisanProfile";
+import Products from "./pages/Products";
+import ProductDetails from "./pages/ProductDetails";
+import Cart from "./pages/Cart";
+import AdminProducts from "./pages/AdminProducts";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -13,6 +17,10 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/artisans/:slug"} component={ArtisanProfile} />
+      <Route path={"/products"} component={Products} />
+      <Route path={"/products/:slug"} component={ProductDetails} />
+      <Route path={"/cart"} component={Cart} />
+      <Route path={"/admin/products"} component={AdminProducts} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
