@@ -63,3 +63,10 @@
 - [x] Add a client-side admin imagery interaction test for sign-in-gated save/remove behavior
 - [x] Add route-level tests for the admin product image upload/delete handlers with mocked database and storage responses
 - [x] Extend the admin imagery interaction test to cover authenticated image save/upload behavior
+- [x] Apply the attached modular marketplace skill as the implementation contract for this website pass
+- [x] Confirm the public storefront, artisan profile, product imagery, admin boundary, bilingual foundation, and secure upload architecture are represented in the website
+- [x] Verify the skill-driven website build with tests, type-check, production build, and responsive route review
+- [x] Save and deliver the skill-driven website checkpoint and preview
+- [x] Save a new checkpoint after the attached skill-driven website review pass and deliver the corresponding preview/checkpoint to the user
+- [x] Save a new checkpoint after the attached skill-driven website review pass
+- [x] Deliver the corresponding preview/checkpoint to the user after saving the new checkpoint
