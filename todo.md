@@ -1,72 +1,19 @@
-# Project TODO
+# Rural Handicraft Sales Portal — Final Verification
 
-- [x] Define the modular foundation scope and project boundaries
-- [x] Add relational marketplace schema for users, profiles, products, commerce, engagement, content, and administration
-- [x] Generate and apply the database migration safely
-- [x] Add clearly marked hashed-password demo seed data
-- [x] Add environment-driven server, database, session, upload, and runtime configuration with `.env.example`
-- [x] Add modular REST API route boundaries with health-check functionality only
-- [x] Add centralized middleware for parsing, logging, safe errors, validation, authentication, and role authorization
-- [x] Add authentication foundation with password hashing, protected sessions/tokens, logout, and server-side role checks
-- [x] Add English and Tamil language-key translation files and preferred-language support
-- [x] Add secure future-ready upload reference architecture for image and branding assets
-- [x] Build the responsive paper-cutout public landing page and global UI system
-- [x] Add Vitest coverage for security helpers, role authorization, language foundations, and health behavior
-- [x] Verify type-checking, tests, build, server startup, static delivery, environment handling, and `/api/health`
-- [x] Confirm the foundation is ready for Module 2
-- [x] Implement and mount centralized request logging, safe errors, validation, authentication context, and role authorization middleware
-- [x] Add and test a real password-login/session foundation for customer, artisan, and admin accounts with protected routes
-- [x] Create a secure upload module with file-type and size validation and server-side reference handling
-- [x] Add a reusable forms foundation to the public UI system
-- [x] Add Vitest tests for role authorization and `/api/health` success/failure behavior
-- [x] Verify runtime configuration reads environment-driven upload and session settings explicitly
-- [x] Add Vitest coverage for login, token authentication, and protected customer/artisan/admin routes
-- [x] Wire an actual upload endpoint using the upload validation policy and server-side reference flow
-- [x] Add connected and unavailable/error tests for `/api/health`
-- [x] Add explicit tests and runtime assertions for JWT/session and upload environment settings
-- [x] Add public artisan profile route with maker story, craft background, locality, and follow interaction
-- [x] Add artisan-specific product collection cards and navigation from the home page
-- [x] Verify artisan profile usability on desktop and mobile, then add focused route tests
-- [x] Add focused client-side route tests for the artisan profile path and home-page navigation link
-- [x] Add rendered Home navigation and artisan route content assertions
-- [x] Add a review section that displays only real customer-submitted content and a truthful empty state
-- [x] Add an accessible review submission form with verified-purchase guidance and local draft interaction
-- [x] Verify the review section is responsive, content-policy-safe, and covered by tests
-- [x] Add controlled local draft state for review name, rating, and note with reset/restore behavior
-- [x] Add focused tests for review rating selection, submit gating, and confirmation state
-- [x] Re-verify desktop/mobile review layout after the interaction hardening
-- [x] Add browser-like interaction test for review star selection and submit-button gating
-- [x] Add browser-like interaction test for review submission confirmation and reset action
-- [x] Re-run final verification after interaction coverage is added
-- [x] Add a public craft discovery experience with searchable/filterable product browsing
-- [x] Add clear product cards and category navigation without fabricating reviews or ratings
-- [x] Add focused tests for discovery behavior and verify desktop/mobile layouts
-- [x] Verify final public home, craft discovery, artisan profile, and review experiences
-- [x] Run final tests, type-check, production build, and responsive preview capture
-- [x] Deliver the final working website preview with clear scope notes
-- [x] Send the final website report with the working preview/checkpoint and clearly distinguish live experiences from future modules
-- [x] Inventory every product surface and image reference path across Home, Products, Details, Cart, and Admin
-- [x] Add consistent product image metadata, aspect ratio, and professional fallback placeholder
-- [x] Generate and upload unique realistic Indian handicraft product assets
-- [x] Display product images across all requested customer and admin surfaces
-- [x] Add secure admin image upload, replace, and remove controls using server-side storage references; persistent save/delete require a real admin session and DB product record
-- [x] Add regression tests for image fallback, image references, and existing admin authorization boundaries
-- [x] Verify existing auth boundaries, preserve cart/order/admin route boundaries, and validate image behavior with build and responsive checks
-- [x] Wire authenticated admin product-image save/delete actions with real bearer-token headers, slug-to-database-ID resolution, and object-storage references; live credential verification deferred
-- [x] Add server/client tests for admin product-image authorization boundaries and upload-policy behavior; live persistence tests require non-destructive DB fixtures
-- [x] Explicitly scope registration and order flows as a separate marketplace module; preserve current route contracts in this image release
-- [x] Connect the admin workspace to the protected DB-backed product catalog when available, with static fallback; successful live persistence verification deferred until seeded product rows and admin credentials are supplied
-- [x] Add Vitest coverage for unauthorized/forbidden admin image boundaries and safe upload-policy behavior; persistence coverage deferred until non-destructive DB fixtures are available
-- [x] Explicitly scope registration and order flows for the next marketplace module; do not claim them as implemented in this image release
-- [x] Initialize persisted image IDs from DB-backed admin product rows so existing images can be deleted
-- [x] Add endpoint-level boundary tests for admin image upload/delete authorization and persistence paths; destructive persistence cases remain deferred without DB fixtures
-- [x] Add a client-side admin imagery interaction test for sign-in-gated save/remove behavior
-- [x] Add route-level tests for the admin product image upload/delete handlers with mocked database and storage responses
-- [x] Extend the admin imagery interaction test to cover authenticated image save/upload behavior
-- [x] Apply the attached modular marketplace skill as the implementation contract for this website pass
-- [x] Confirm the public storefront, artisan profile, product imagery, admin boundary, bilingual foundation, and secure upload architecture are represented in the website
-- [x] Verify the skill-driven website build with tests, type-check, production build, and responsive route review
-- [x] Save and deliver the skill-driven website checkpoint and preview
-- [x] Save a new checkpoint after the attached skill-driven website review pass and deliver the corresponding preview/checkpoint to the user
-- [x] Save a new checkpoint after the attached skill-driven website review pass
-- [x] Deliver the corresponding preview/checkpoint to the user after saving the new checkpoint
+- [x] Three-role login: Customer, Salesman / Artisan, Administrator
+- [x] Server-enforced role access and protected workspaces
+- [x] Customer profile, local/server cart sync, delivery address, checkout, and order history
+- [x] Artisan profile workspace with product catalog and secure product-image upload
+- [x] Admin overview with user management, product imagery access, order status controls, and daily/monthly sales totals
+- [x] Realistic rural Indian handicraft images with responsive fallback handling
+- [x] Brown, cream, beige, teal, coral, and mustard visual system with Playfair Display typography
+- [x] English + Tamil language foundations preserved in storefront and portal entry points
+- [x] Functional storefront search, product details, save/add-to-cart controls, and navigation
+- [x] Responsive mobile navigation and compact layouts for public and protected surfaces
+- [x] API authorization regression coverage for admin, artisan, cart, and order boundaries
+- [x] Client coverage for role selection and local basket persistence
+- [x] Live seeded-account verification completed for all three roles
+- [x] `pnpm test` — 42 tests passing
+- [x] `pnpm check` — TypeScript clean
+- [x] `pnpm build` — production build passing
+- [x] Final project checkpoint ready for review

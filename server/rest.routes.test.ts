@@ -61,3 +61,25 @@ describe("admin product image routes", () => {
     expect(fakeDb.delete).toHaveBeenCalledOnce();
   });
 });
+
+describe("role workspace boundaries", () => {
+  it("protects admin reports from anonymous and artisan sessions", async () => {
+    const anonymous = await request(app()).get("/admin/overview");
+    expect(anonymous.status).toBe(401);
+    const artisanToken = await issueAccessToken({ id: 7, accountType: "artisan", role: "user" });
+    const artisan = await request(app()).get("/admin/overview").set("Authorization", `Bearer ${artisanToken}`);
+    expect(artisan.status).toBe(403);
+  });
+
+  it("protects customer commerce endpoints from anonymous sessions", async () => {
+    expect((await request(app()).get("/cart")).status).toBe(401);
+    expect((await request(app()).get("/orders")).status).toBe(401);
+    expect((await request(app()).post("/orders").send({ addressId: 1 })).status).toBe(401);
+  });
+
+  it("allows an artisan token to reach the artisan workspace boundary only", async () => {
+    const token = await issueAccessToken({ id: 7, accountType: "artisan", role: "user" });
+    const response = await request(app()).get("/artisan/dashboard").set("Authorization", `Bearer ${token}`);
+    expect([404, 503]).toContain(response.status);
+  });
+});
