@@ -10,6 +10,7 @@ import {
   orders,
   productImages,
   products as productRows,
+  notifications,
   users,
 } from "../../drizzle/schema";
 import { verifyPassword } from "../utils/password";
@@ -310,8 +311,33 @@ export const createRestRouter = () => {
     const inserted = await db.insert(orders).values({ userId: user.id, addressId: address.id, orderNumber, status: "pending", paymentMethod, subtotal: subtotal.toFixed(2), shippingFee: shippingFee.toFixed(2), total: total.toFixed(2) });
     const orderId = Number(inserted[0]?.insertId ?? 0);
     for (const item of items) await db.insert(orderItems).values({ orderId, productId: item.product.id, artisanId: item.product.artisanId, productName: item.product.nameEn, unitPrice: String(item.product.price), quantity: item.quantity });
+    const notifiedArtisans = new Set<number>();
+    for (const item of items) {
+      const profile = (await db.select().from(artisanProfiles).where(eq(artisanProfiles.id, item.product.artisanId)).limit(1))[0];
+      if (profile && !notifiedArtisans.has(profile.userId)) {
+        notifiedArtisans.add(profile.userId);
+        await db.insert(notifications).values({ userId: profile.userId, type: "new_order", titleKey: "notifications.newOrder.title", bodyKey: "notifications.newOrder.body", dataJson: JSON.stringify({ orderId, orderNumber, total, productName: item.product.nameEn }) });
+      }
+    }
     await db.delete(cartItems).where(eq(cartItems.userId, user.id));
     return res.status(201).json({ id: orderId, orderNumber, status: "pending", subtotal, shippingFee, total });
+  });
+
+  router.get("/notifications", requireAuth, async (req, res) => {
+    const db = await getDb();
+    const user = currentUser(req);
+    if (!db || !user) return res.status(401).json({ error: "Authentication required" });
+    const rows = await db.select().from(notifications).where(eq(notifications.userId, user.id));
+    return res.json(rows.slice(-30).reverse());
+  });
+
+  router.patch("/notifications/:notificationId/read", requireAuth, async (req, res) => {
+    const db = await getDb();
+    const user = currentUser(req);
+    const notificationId = Number(req.params.notificationId);
+    if (!db || !user || !Number.isInteger(notificationId)) return res.status(400).json({ error: "Invalid notification" });
+    await db.update(notifications).set({ readAt: new Date() }).where(and(eq(notifications.id, notificationId), eq(notifications.userId, user.id)));
+    return res.status(204).end();
   });
 
   router.get("/health", async (_req, res) => {

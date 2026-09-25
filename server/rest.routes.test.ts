@@ -75,6 +75,7 @@ describe("role workspace boundaries", () => {
     expect((await request(app()).get("/cart")).status).toBe(401);
     expect((await request(app()).get("/orders")).status).toBe(401);
     expect((await request(app()).post("/orders").send({ addressId: 1 })).status).toBe(401);
+    expect((await request(app()).get("/notifications")).status).toBe(401);
   });
 
   it("allows an artisan token to reach the artisan workspace boundary only", async () => {

@@ -15,6 +15,8 @@ export type Session = { token: string; user: SessionUser };
 const SESSION_KEY = "rural-portal-session";
 const LEGACY_ADMIN_KEY = "rural-admin-token";
 const CART_KEY = "rural-portal-cart";
+const SAVED_KEY = "rural-portal-saved";
+const LANGUAGE_KEY = "rural-portal-language";
 
 export type LocalCartItem = { slug: string; quantity: number };
 
@@ -39,6 +41,34 @@ export function addToLocalCart(slug: string, quantity = 1) {
   else items.push({ slug, quantity });
   setLocalCart(items);
   return items;
+}
+
+export function getSavedPieces(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as unknown;
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleSavedPiece(slug: string) {
+  const saved = getSavedPieces();
+  const next = saved.includes(slug) ? saved.filter((item) => item !== slug) : [...saved, slug];
+  if (typeof window !== "undefined") localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function getPortalLanguage(): "en" | "ta" {
+  if (typeof window === "undefined") return "en";
+  return localStorage.getItem(LANGUAGE_KEY) === "ta" ? "ta" : "en";
+}
+
+export function togglePortalLanguage() {
+  const next = getPortalLanguage() === "en" ? "ta" : "en";
+  if (typeof window !== "undefined") localStorage.setItem(LANGUAGE_KEY, next);
+  return next;
 }
 
 export function getSession(): Session | null {
