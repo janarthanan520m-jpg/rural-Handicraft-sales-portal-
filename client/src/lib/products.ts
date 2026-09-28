@@ -42,3 +42,32 @@ export function getProduct(slug: string) {
 export function imageForProduct(product: Pick<Product, "imageUrl">) {
   return product.imageUrl || fallbackProductImage;
 }
+
+export type CatalogProduct = {
+  id: number;
+  slug: string;
+  nameEn: string;
+  descriptionEn?: string | null;
+  price: string | number;
+  stockQuantity: number;
+  artisanId?: number;
+  image?: { fileUrl: string; altText?: string | null } | null;
+};
+
+export function productFromCatalog(product: CatalogProduct): Product {
+  return {
+    id: String(product.id),
+    slug: product.slug,
+    name: product.nameEn,
+    detail: product.descriptionEn || "Handmade rural craft",
+    description: product.descriptionEn || "A thoughtful handmade piece from a rural artisan studio.",
+    craft: "Handmade",
+    location: "Rural India",
+    price: Number(product.price),
+    stock: product.stockQuantity,
+    artisan: "Rural artisan",
+    artisanSlug: "meena-weaves",
+    imageUrl: product.image?.fileUrl,
+    alt: product.image?.altText || `${product.nameEn} handmade craft`,
+  };
+}
