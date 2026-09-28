@@ -236,6 +236,21 @@ export const createRestRouter = () => {
     return product ? res.status(201).json(product) : res.status(500).json({ error: "Product could not be created" });
   });
 
+  router.patch("/artisan/products/:productSlug", requireAuth, requireRole("artisan"), async (req, res) => {
+    const db = await getDb();
+    const user = currentUser(req);
+    const price = Number(req.body?.price);
+    const stockQuantity = Number(req.body?.stockQuantity);
+    if (!db || !user) return res.status(401).json({ error: "Authentication required" });
+    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Enter a valid price and stock quantity" });
+    const profile = (await db.select().from(artisanProfiles).where(eq(artisanProfiles.userId, user.id)).limit(1))[0];
+    const product = (await db.select().from(productRows).where(eq(productRows.slug, String(req.params.productSlug))).limit(1))[0];
+    if (!profile || !product || product.artisanId !== profile.id) return res.status(404).json({ error: "Product not found" });
+    await db.update(productRows).set({ price: price.toFixed(2), stockQuantity }).where(eq(productRows.id, product.id));
+    const updated = (await db.select().from(productRows).where(eq(productRows.id, product.id)).limit(1))[0];
+    return updated ? res.json(updated) : res.status(404).json({ error: "Product not found" });
+  });
+
   router.get("/cart", requireAuth, requireRole("customer"), async (req, res) => {
     const db = await getDb();
     const user = currentUser(req);
