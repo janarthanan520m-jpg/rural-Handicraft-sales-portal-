@@ -83,4 +83,9 @@ describe("role workspace boundaries", () => {
     const response = await request(app()).get("/artisan/dashboard").set("Authorization", `Bearer ${token}`);
     expect([404, 503]).toContain(response.status);
   });
+
+  it("requires authentication before creating an artisan product", async () => {
+    const response = await request(app()).post("/artisan/products").send({ nameEn: "Test", descriptionEn: "Test", price: 1, stockQuantity: 1 });
+    expect(response.status).toBe(401);
+  });
 });

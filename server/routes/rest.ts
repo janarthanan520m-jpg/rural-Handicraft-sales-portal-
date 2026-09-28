@@ -216,6 +216,26 @@ export const createRestRouter = () => {
     return res.json({ profile, products: rows.map((product) => ({ ...product, image: images.find((image) => image.productId === product.id) ?? null })) });
   });
 
+  router.post("/artisan/products", requireAuth, requireRole("artisan"), async (req, res) => {
+    const db = await getDb();
+    const user = currentUser(req);
+    const body = req.body ?? {};
+    const nameEn = typeof body.nameEn === "string" ? body.nameEn.trim().slice(0, 180) : "";
+    const descriptionEn = typeof body.descriptionEn === "string" ? body.descriptionEn.trim().slice(0, 2000) : "";
+    const price = Number(body.price);
+    const stockQuantity = Number(body.stockQuantity);
+    if (!db || !user) return res.status(401).json({ error: "Authentication required" });
+    if (!nameEn || !descriptionEn || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Product name, story, valid price, and stock are required" });
+    const profile = (await db.select().from(artisanProfiles).where(eq(artisanProfiles.userId, user.id)).limit(1))[0];
+    const category = (await db.select().from(categories).where(eq(categories.isActive, true)).limit(1))[0];
+    if (!profile || !category) return res.status(400).json({ error: "Artisan profile or product category is unavailable" });
+    const baseSlug = nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160) || "handmade-product";
+    const slug = `${baseSlug}-${Date.now().toString(36)}`;
+    const inserted = await db.insert(productRows).values({ artisanId: profile.id, categoryId: category.id, nameEn, nameTa: typeof body.nameTa === "string" && body.nameTa.trim() ? body.nameTa.trim().slice(0, 180) : nameEn, slug, descriptionEn, descriptionTa: descriptionEn, price: price.toFixed(2), stockQuantity, isPublished: true });
+    const product = (await db.select().from(productRows).where(eq(productRows.id, Number(inserted[0]?.insertId ?? 0))).limit(1))[0];
+    return product ? res.status(201).json(product) : res.status(500).json({ error: "Product could not be created" });
+  });
+
   router.get("/cart", requireAuth, requireRole("customer"), async (req, res) => {
     const db = await getDb();
     const user = currentUser(req);
