@@ -16,9 +16,11 @@ import Salesman from "./pages/Salesman";
 import Profile from "./pages/Profile";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
+import { getSession } from "@/lib/session";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
@@ -40,6 +42,21 @@ function Router() {
   );
 }
 
+function GlobalLoginGate() {
+  const [location, navigate] = useLocation();
+  const session = getSession();
+  const loginRoute = location === "/login";
+
+  useEffect(() => {
+    if (!loginRoute && !session) navigate("/login", { replace: true });
+  }, [loginRoute, navigate, session]);
+
+  if (!loginRoute && !session) {
+    return <div className="grid min-h-screen place-items-center bg-[#f7efe2] text-sm font-bold text-[#3d2c27]">Redirecting to secure login…</div>;
+  }
+  return <Router />;
+}
+
 // NOTE: About Theme
 // - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
 //   to keep consistent foreground/background color across components
@@ -54,7 +71,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
-          <Router />
+          <GlobalLoginGate />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
