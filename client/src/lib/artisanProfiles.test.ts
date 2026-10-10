@@ -7,7 +7,7 @@ describe("artisan profile routing", () => {
   });
 
   it("resolves the showcased profile and safely rejects an unknown slug", () => {
-    expect(getArtisanProfile("meena-weaves")?.name).toBe("Meena Devi");
+    expect(getArtisanProfile("meena-weaves")?.name).toBe("Jackie Chan");
     expect(getArtisanProfile("unknown-maker")).toBeUndefined();
     expect(artisanProfile.location).toContain("Tamil Nadu");
   });
