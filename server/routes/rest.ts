@@ -225,7 +225,7 @@ export const createRestRouter = () => {
     const price = Number(body.price);
     const stockQuantity = Number(body.stockQuantity);
     if (!db || !user) return res.status(401).json({ error: "Authentication required" });
-    if (!nameEn || !descriptionEn || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Product name, story, valid price, and stock are required" });
+    if (!nameEn || !descriptionEn || !Number.isFinite(price) || price <= 0 || price > 800 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Product name, story, price up to ₹800, and stock are required" });
     const profile = (await db.select().from(artisanProfiles).where(eq(artisanProfiles.userId, user.id)).limit(1))[0];
     const category = (await db.select().from(categories).where(eq(categories.isActive, true)).limit(1))[0];
     if (!profile || !category) return res.status(400).json({ error: "Artisan profile or product category is unavailable" });
@@ -242,7 +242,7 @@ export const createRestRouter = () => {
     const price = Number(req.body?.price);
     const stockQuantity = Number(req.body?.stockQuantity);
     if (!db || !user) return res.status(401).json({ error: "Authentication required" });
-    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Enter a valid price and stock quantity" });
+    if (!Number.isFinite(price) || price <= 0 || price > 800 || !Number.isInteger(stockQuantity) || stockQuantity < 0) return res.status(400).json({ error: "Enter a valid price up to ₹800 and stock quantity" });
     const profile = (await db.select().from(artisanProfiles).where(eq(artisanProfiles.userId, user.id)).limit(1))[0];
     const product = (await db.select().from(productRows).where(eq(productRows.slug, String(req.params.productSlug))).limit(1))[0];
     if (!profile || !product || product.artisanId !== profile.id) return res.status(404).json({ error: "Product not found" });

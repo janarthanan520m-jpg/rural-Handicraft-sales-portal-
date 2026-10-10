@@ -11,4 +11,8 @@ describe("product image system", () => {
   it("falls back to a professional handicraft placeholder when an image is absent", () => {
     expect(imageForProduct({ imageUrl: undefined })).toBe(fallbackProductImage);
   });
+
+  it("keeps every fallback product at or below the ₹800 price limit", () => {
+    expect(products.every((product) => product.price <= 800)).toBe(true);
+  });
 });
