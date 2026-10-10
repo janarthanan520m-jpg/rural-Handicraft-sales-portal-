@@ -13,13 +13,13 @@ describe("artisan profile public navigation", () => {
     setTestLocation("/");
     const html = renderToString(<Home />);
     expect(html).toContain('href="/artisans/meena-weaves"');
-    expect(html).toContain("Meet Jana");
+    expect(html).toContain("Meet Meena");
   });
 
   it("renders the artisan profile story and collection", () => {
     setTestLocation("/artisans/meena-weaves");
     const html = renderToString(<ArtisanProfile />);
-    expect(html).toContain("Jana Devi");
+    expect(html).toContain("Meena Devi");
     expect(html).toContain("From the grove to the table.");
     expect(html).toContain("Palm-leaf market basket");
     expect(html).toContain("No published notes yet.");
