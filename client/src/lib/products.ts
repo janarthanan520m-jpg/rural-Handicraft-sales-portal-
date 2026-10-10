@@ -33,6 +33,24 @@ export const products: Product[] = [
   {
     id: "kalamkari-wall-hanging", slug: "kalamkari-wall-hanging", name: "Kalamkari wall hanging", detail: "Natural-dye hand-painted textile", description: "A hand-painted cotton textile carrying a restrained folk motif in natural dyes, made to bring a little story to a quiet wall.", craft: "Textiles", location: "Srikalahasti, Andhra Pradesh", price: 800, stock: 5, artisan: "Srikalahasti Kalamkari House", artisanSlug: "meena-weaves", imageUrl: "/manus-storage/kalamkari-wall-hanging_70a3b3c5.jpg", alt: "Hand-painted Kalamkari textile wall hanging in earthy natural dyes",
   },
+  {
+    id: "terracotta-diya-set", slug: "terracotta-diya-set", name: "Terracotta diya set", detail: "Hand-shaped festival lamps", description: "A set of six small terracotta lamps shaped by hand and fired in a village kiln for warm evenings and celebrations.", craft: "Pottery", location: "Manamadurai, Tamil Nadu", price: 360, stock: 24, artisan: "Manamadurai Clay Studio", artisanSlug: "meena-weaves", alt: "Handmade terracotta diya oil lamps",
+  },
+  {
+    id: "bamboo-lattice-lamp", slug: "bamboo-lattice-lamp", name: "Bamboo lattice lamp", detail: "Hand-split bamboo shade", description: "A lightweight bamboo shade woven into a quiet lattice that brings a soft, natural glow to a reading corner.", craft: "Bamboo craft", location: "Assam, India", price: 780, stock: 7, artisan: "Brahmaputra Bamboo Collective", artisanSlug: "meena-weaves", alt: "Handwoven bamboo lattice lamp shade",
+  },
+  {
+    id: "palm-leaf-hand-fan", slug: "palm-leaf-hand-fan", name: "Palm-leaf hand fan", detail: "Everyday woven cooling fan", description: "A practical hand fan braided from dried palm leaves, finished with a smooth natural-wood handle.", craft: "Weaving", location: "Karaikudi, Tamil Nadu", price: 240, stock: 30, artisan: "Meena Palm Works", artisanSlug: "meena-weaves", alt: "Handwoven palm-leaf hand fan",
+  },
+  {
+    id: "terracotta-planter", slug: "terracotta-planter", name: "Terracotta herb planter", detail: "Small breathable clay pot", description: "A simple breathable planter for tulsi, herbs, or a windowsill cutting, with a softly uneven handmade rim.", craft: "Pottery", location: "Khurja, Uttar Pradesh", price: 420, stock: 18, artisan: "Khurja Village Pottery", artisanSlug: "meena-weaves", alt: "Small handmade terracotta herb planter",
+  },
+  {
+    id: "cotton-loom-scarf", slug: "cotton-loom-scarf", name: "Cotton loom scarf", detail: "Soft handloom everyday wrap", description: "A light cotton scarf woven on a traditional handloom with an easy drape for everyday wear.", craft: "Handloom", location: "Erode, Tamil Nadu", price: 690, stock: 11, artisan: "Erode Handloom Circle", artisanSlug: "meena-weaves", alt: "Handloom cotton scarf in earthy colors",
+  },
+  {
+    id: "wooden-spice-box", slug: "wooden-spice-box", name: "Wooden spice box", detail: "Six-compartment kitchen box", description: "A compact neem-wood spice box with six sections, sanded smooth and finished with food-safe oil.", craft: "Woodcraft", location: "Saharanpur, Uttar Pradesh", price: 760, stock: 9, artisan: "Saharanpur Woodcraft", artisanSlug: "meena-weaves", alt: "Handmade wooden spice box with compartments",
+  },
 ];
 
 export function getProduct(slug: string) {
